@@ -21,7 +21,6 @@ end {
         New-UDList -Content {
             New-UDListItem -Label 'Home' -Icon (New-UDIcon -Icon Home) -OnClick { Invoke-UDRedirect -Url '/' }
             New-UDListItem -Label 'Book Slot' -Icon (New-UDIcon -Icon Calendar) -OnClick { Invoke-UDRedirect -Url '/book' }
-            New-UDListItem -Label 'Know Your Cuts' -OnClick { Invoke-UDRedirect -Url '/cuts' }
             New-UDProtect -Role @('ButcherShop','Administrator') -Content {
                 New-UDListItem -Label 'Calendar' -Icon (New-UDIcon -Icon Calendar) -OnClick { Invoke-UDRedirect -Url '/calendar' }
                 New-UDListItem -Label 'Slot Admin' -OnClick { Invoke-UDRedirect -Url '/slotadmin' }

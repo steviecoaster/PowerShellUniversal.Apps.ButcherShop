@@ -8,8 +8,3 @@ function Invoke-BSSchedulingQuery {
     }
     if ($output.Count) { ConvertFrom-Json -InputObject ($output -join "`n") -ErrorAction Stop }
 }
-
-function ConvertTo-BSSqlText {
-    param([AllowNull()][string]$Value)
-    "'" + $Value.Replace("'", "''") + "'"
-}

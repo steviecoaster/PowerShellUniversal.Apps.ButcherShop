@@ -1,6 +1,6 @@
 BeforeAll {
     $root = Join-Path $PSScriptRoot '..\src\PowerShellUniversal.Apps.ButcherShop'
-    $modulePath = Join-Path $root 'Scheduling\ButcherShop.Scheduling.psm1'
+    $modulePath = Join-Path $root 'Scheduling' 'ButcherShop.Scheduling.psd1'
     $migration = Join-Path $PSScriptRoot '..\src\tools\Initialize-SchedulingWorkflow.ps1'
     $calendarRoot = Join-Path $PSScriptRoot '..\..\PowerShellUniversal.Component.CalendarKit\PowerShellUniversal.Component.CalendarKit'
     Get-ChildItem (Join-Path $calendarRoot 'private') -Filter '*.ps1' | ForEach-Object { . $_.FullName }

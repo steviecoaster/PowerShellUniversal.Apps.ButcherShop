@@ -1,6 +1,6 @@
 BeforeAll {
     Import-Module 'C:\Program Files (x86)\Universal\Modules\Universal\Devolutions.PowerShellUniversal.psd1' -ErrorAction Stop
-    $modulePath=Join-Path $PSScriptRoot '..\src\PowerShellUniversal.Apps.ButcherShop\CutSheets\ButcherShop.CutSheets.psm1'
+    $modulePath=Join-Path $PSScriptRoot '..' 'src' 'PowerShellUniversal.Apps.ButcherShop' 'cutsheets' 'ButcherShop.CutSheets.psd1'
     function Invoke-DonFormSql {
         param([string]$Query)
         $output=$Query | sqlite3 -batch -bail -json $script:testDatabase

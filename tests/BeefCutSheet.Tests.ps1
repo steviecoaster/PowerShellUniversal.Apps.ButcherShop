@@ -1,6 +1,6 @@
 BeforeAll {
     $appRoot = Join-Path $PSScriptRoot '..\src\PowerShellUniversal.Apps.ButcherShop'
-    $modulePath = Join-Path $appRoot 'CutSheets\ButcherShop.CutSheets.psm1'
+    $modulePath = Join-Path $appRoot 'cutsheets' 'ButcherShop.CutSheets.psd1'
     Import-Module 'C:\Program Files (x86)\Universal\Modules\Universal\Devolutions.PowerShellUniversal.psd1' -ErrorAction Stop
 
     function Invoke-TestSql {
@@ -153,7 +153,7 @@ INSERT INTO Orders VALUES(4,1,'Hog','Half','2030-01-10','McConnell','Confirmed')
         $cutSheet.Authentication | Should -BeFalse
         $cutSheet.Method | Should -Contain POST
         @($routes | Where-Object { $_.Url -like '/butchershop-calendarkit/*' -and -not $_.Authentication }).Count | Should -Be 0
-        $cutSheet.Endpoint.ToString() | Should -Match 'CutSheets\\ButcherShop.CutSheets.psm1'
+        $cutSheet.Endpoint.ToString() | Should -Match "'cutsheets' 'ButcherShop.CutSheets.psd1'"
     }
     It 'routes a secure hog link to the hog PDF form without affecting beef links' {
         $script:token = (New-BSHogCutSheetLink -OrderId 4).Split('/')[-1]

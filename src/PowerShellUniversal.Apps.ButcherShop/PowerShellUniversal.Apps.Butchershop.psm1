@@ -18,22 +18,7 @@ if (-not (Test-Path $SchemaPath)) {
     throw "Database-Schema.sql not found at: $SchemaPath"
 }
 
-# Pick a simple, stable data path based on OS
-# Windows: $env:ProgramData\ButcherShop
-# Linux:   $env:HOME/ButcherShop  (PSU runs under the service user; writable)
-if ($IsWindows) {
-    $BasePath = Join-Path $env:ProgramData 'ButcherShop'
-}
-elseif ($IsLinux) {
-    if (-not $env:HOME) {
-        throw "Linux detected but `$env:HOME is not set. Cannot determine ButcherShop data folder."
-    }
-    $BasePath = Join-Path $env:HOME 'ButcherShop'
-}
-else {
-    # Fallback for other platforms
-    $BasePath = Join-Path ([System.IO.Path]::GetTempPath()) 'ButcherShop'
-}
+$BasePath = Get-ButcherShopDataPath
 
 # Define stable database path
 $script:DatabasePath = Join-Path $BasePath 'ButcherShop.db'

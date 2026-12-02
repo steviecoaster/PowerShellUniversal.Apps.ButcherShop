@@ -181,6 +181,51 @@ trigger-maintained counters. Stored custom calendar events remain independent.
 
 ## App branding
 
+### Linux / Raspberry Pi data paths
+
+The app, scheduling module, and cut-sheet module share one data-path resolver.
+Windows keeps `%ProgramData%\ButcherShop`; Linux uses `$HOME/ButcherShop` for
+the account running PSU (for example, `/home/psuniversal/ButcherShop`).
+`ButcherShop.db` and `CalendarKit.db` live together there; importing the nested
+modules does not require the Windows-only `ProgramData` environment variable.
+Scheduling/cut-sheet direct imports still accept explicit database paths via
+`-ArgumentList`. The scheduling migration accepts `-DatabasePath` and
+`-CalendarDatabasePath`; omitting the latter puts `CalendarKit.db` beside the
+specified ButcherShop database. On Linux, install CalendarKit on `PSModulePath`
+or provide `-CalendarKitModulePath`. The `sqlite3` executable must be available
+to PSU for scheduling and cut-sheet database operations.
+
+Deploy the complete module, including `functions\private`, and
+preserve the lowercase `cutsheets` directory name on case-sensitive systems.
+This fix does not move existing databases. Ensure the PSU service account's
+home directory points to the intended persistent storage before first import.
+
+### Bundled scheduling and cut-sheet modules
+
+The app manifest loads `Scheduling\ButcherShop.Scheduling.psd1` and
+`cutsheets\ButcherShop.CutSheets.psd1` as nested modules. Both manifests are
+generated with `New-ModuleManifest`, declare PowerShell 7.2 or newer, and list
+their public exports explicitly. Each module has:
+
+- A small `.psm1` loader that loads private/public function files and initializes
+  its explicit database paths.
+- `public` and `private` directories with one function per file.
+- Private database/query helpers shared from the app's `functions\private`
+  directory, rather than sourcing implementation files from the sibling module.
+- No exported variables or aliases. Private functions stay internal.
+
+The cut-sheet module keeps HTML assets under `cutsheets\templates`; renderers
+resolve that directory from the module root, not the function file directory.
+Standalone imports of these bundled manifests support the existing
+`-ArgumentList $databasePath` (cut sheets) and
+`-ArgumentList $databasePath,$calendarDatabasePath` (scheduling) overrides.
+The bundled directories must stay within the complete app package.
+
+Deploy both nested manifests, loaders, function directories, templates, and
+shared private helpers together. Reload the API endpoints and restart the app
+in fresh runspaces so previously loaded module implementations are replaced.
+This is a code-layout refactor; it does not migrate or move database files.
+
 The public **Know Your Cuts** page (`/butchershop/cuts`) is linked from the
 navigation and the homepage's cutting-sheet workflow card. It explains beef
 and hog cuts, mutually exclusive cutting choices, packaging, steak thickness
@@ -317,8 +362,9 @@ existing tables. No scheduling migration is needed.
 Deployment requires **both** this app and the core `ButcherShop` module:
 the core `Resolve-EmailTemplate` helper now honors the supplied secure
 `CutSheetUrl`. Reload module endpoints (an app restart alone is insufficient),
-then restart ButcherShop. Include the app's `CutSheets` folder and shared
-`Scheduling\SQLite.ps1` in the deployment.
+then restart ButcherShop. Include the complete `cutsheets` folder (manifest,
+loader, public/private functions, and templates) and the shared
+`functions\private` helpers in the deployment.
 
 New McConnell beef bookings generate the link before sending confirmation.
 Already-sent emails retain their old URL. Trusted staff can generate a replacement

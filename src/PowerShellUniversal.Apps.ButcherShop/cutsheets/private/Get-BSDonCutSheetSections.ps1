@@ -1,38 +1,3 @@
-function Get-BSDonCutSheetOrder {
-    param([ValidateRange(1,[int]::MaxValue)][int]$OrderId, [string]$Token)
-    $authorization = if ($PSBoundParameters.ContainsKey('Token')) {
-        if ($Token -cnotmatch '^[a-f0-9]{64}$') { return }
-        $hash = Get-BSCutSheetHash $Token
-        $binding = Get-BSCutSheetLinkCondition
-        "EXISTS (SELECT 1 FROM BSCutSheetLinks l WHERE l.OrderId=o.OrderId AND l.TokenHash='$hash' AND l.ExpiresAt>datetime('now') AND $binding) AND o.Status<>'Cancelled'"
-    } else { "o.OrderId=$OrderId AND o.Status='Confirmed'" }
-    $order = Invoke-BSSchedulingQuery -Query "SELECT o.OrderId,o.Species,o.Portion,o.SlotDate,c.FirstName,c.LastName,c.Phone AS CustomerPhone FROM Orders o JOIN Customers c ON c.CustomerId=o.CustomerId WHERE $authorization AND o.SlotShop='Don' AND o.Species IN ('Beef','Hog');"
-    if (-not $order) { return }
-    $table = if ($order.Species -eq 'Beef') { 'DonBeefCutSheets' } else { 'DonPorkCutSheets' }
-    $sheet = Invoke-BSSchedulingQuery -Query "SELECT * FROM $table WHERE OrderId=$($order.OrderId);"
-    $values = [ordered]@{}
-    if ($sheet) {
-        foreach ($property in $sheet.PSObject.Properties) { $values[$property.Name] = $property.Value }
-    }
-    $values.OrderId = $order.OrderId
-    $values.SavedOrderId = if ($sheet) { $order.OrderId } else { $null }
-    $values.Species = $order.Species
-    $values.SlotDate = $order.SlotDate
-    $values.BeefPortion = $order.Portion
-    $values.HogPortion = $order.Portion
-    $values.FirstName = $order.FirstName
-    $values.LastName = $order.LastName
-    $values.CustomerPhone = $order.CustomerPhone
-    if ($order.Species -eq 'Beef') {
-        $detailsTable = Invoke-BSSchedulingQuery -Query "SELECT name FROM sqlite_master WHERE type='table' AND name='BSDonBeefDetails';"
-        if ($detailsTable) {
-            $detail = Invoke-BSSchedulingQuery -Query "SELECT ArmEnglishRoastBoneChoice FROM BSDonBeefDetails WHERE OrderId=$($order.OrderId);"
-            $values.ArmEnglishRoastBoneChoice = $detail.ArmEnglishRoastBoneChoice
-        }
-    }
-    [pscustomobject]$values
-}
-
 function Get-BSDonCutSheetSections {
     param([ValidateSet('Beef','Hog')][string]$Species)
     if ($Species -eq 'Beef') {
@@ -100,40 +65,4 @@ function Get-BSDonCutSheetSections {
             )
         }
     }
-}
-
-function Get-BSDonCutSheetHtml {
-    param([psobject]$Order)
-    $sections = Get-BSDonCutSheetSections -Species $Order.Species
-    $labels = @{
-        AllPlain='All plain'; HalfPlainHalfCubed='Half plain / half cubed'; AllCubed='All cubed'
-        PicnicHam='Picnic ham'; Cut='Cut into pieces'; WholeSlab='Whole slab'
-        CuredSmoked='Cured & smoked'; FreshLeg='Fresh leg'; CenterSlices='Center slices'; AllSliced='All sliced'
-        CubedPorkSteaks='Cubed pork steaks'; FreshSide='Fresh side'; FreshHocks='Fresh hocks'
-        SaltPepper='Salt & pepper'; CountryMild='Country mild'; SageHot='Sage hot'
-        SweetItalian='Sweet Italian'; HotItalian='Hot Italian'; YesSliced='Yes / sliced'
-        BoneIn='Bone-in'; Boneless='Boneless'
-    }
-    $booleanFields = @('PutHamHocksIntoSausage','SausageBulk','SausageRegularCased','SausageSmallLink')
-    $content = [Text.StringBuilder]::new()
-    foreach ($section in $sections.GetEnumerator()) {
-        $null = $content.Append('<section class="don-section"><h2>' + [Net.WebUtility]::HtmlEncode($section.Key) + '</h2><dl>')
-        foreach ($definition in $section.Value) {
-            $field, $label = $definition.Split('|', 2)
-            $value = $Order.$field
-            $text = if ($null -eq $value -or [string]$value -eq '') { 'Not specified' }
-                elseif ($field -in $booleanFields) { if ($value -eq 1) { 'Yes' } else { 'No' } }
-                elseif (($field -match '(Choice|Style)$' -or $field -eq 'SausageSeasoning') -and $labels.ContainsKey([string]$value)) { $labels[[string]$value] }
-                elseif ($value -is [IFormattable]) { $value.ToString($null,[Globalization.CultureInfo]::InvariantCulture) }
-                else { [string]$value }
-            $null = $content.Append('<div class="don-answer" data-field="' + $field + '"><dt>' +
-                [Net.WebUtility]::HtmlEncode($label) + '</dt><dd>' + [Net.WebUtility]::HtmlEncode($text) + '</dd></div>')
-        }
-        $null = $content.Append('</dl></section>')
-    }
-    $instructions = if ([string]::IsNullOrWhiteSpace($Order.SpecialInstructions)) { 'Not specified' } else { $Order.SpecialInstructions }
-    $null = $content.Append('<section class="don-section"><h2>Special instructions</h2><div class="print-instructions">' +
-        [Net.WebUtility]::HtmlEncode($instructions) + '</div></section>')
-    $template = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'DonPrintCutSheet.html') -Raw
-    $template.Replace('{{Species}}', $Order.Species).Replace('{{Sections}}', $content.ToString())
 }

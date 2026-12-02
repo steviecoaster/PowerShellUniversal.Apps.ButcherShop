@@ -1,20 +1,32 @@
 [CmdletBinding()]
 param(
-    [string]$DatabasePath = (Join-Path $env:ProgramData 'ButcherShop\ButcherShop.db'),
-    [string]$CalendarDatabasePath = (Join-Path $env:ProgramData 'ButcherShop\CalendarKit.db'),
+    [string]$DatabasePath,
+    [string]$CalendarDatabasePath,
     [string]$CalendarKitModulePath
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..' 'PowerShellUniversal.Apps.ButcherShop' 'functions' 'private' 'Get-ButcherShopDataPath.ps1')
+if (-not $DatabasePath) {
+    $DatabasePath = Join-Path (Get-ButcherShopDataPath) 'ButcherShop.db'
+}
+$DatabasePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DatabasePath)
+if (-not $CalendarDatabasePath) {
+    $CalendarDatabasePath = Join-Path (Split-Path -Parent $DatabasePath) 'CalendarKit.db'
+}
+$CalendarDatabasePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CalendarDatabasePath)
 if (-not $CalendarKitModulePath) {
     if (Get-Module -ListAvailable PowerShellUniversal.Component.CalendarKit) {
         $CalendarKitModulePath = 'PowerShellUniversal.Component.CalendarKit'
     }
-    else {
+    elseif ($IsWindows) {
         $CalendarKitModulePath = Join-Path $env:ProgramData 'UniversalAutomation\Repository\Modules\PowerShellUniversal.Component.CalendarKit\PowerShellUniversal.Component.CalendarKit.psd1'
         if (-not (Test-Path -LiteralPath $CalendarKitModulePath -PathType Leaf)) {
             throw "CalendarKit is not on PSModulePath or in the default PSU repository. Pass -CalendarKitModulePath with the installed module's manifest path."
         }
+    }
+    else {
+        throw 'CalendarKit is not on PSModulePath. Pass -CalendarKitModulePath with the installed module manifest path.'
     }
 }
 Import-Module $CalendarKitModulePath -ErrorAction Stop

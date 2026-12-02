@@ -44,7 +44,7 @@ INSERT INTO Customers VALUES(1,'Sample','Customer','555-0100');
 INSERT INTO Orders VALUES(1,1,'Beef','Whole','2030-12-11','Don','Confirmed');
 INSERT INTO Orders VALUES(2,1,'Hog','Half','2030-12-11','Don','Confirmed');
 "@
-        Import-Module (Join-Path $appRoot 'CutSheets\ButcherShop.CutSheets.psm1') -ArgumentList $script:testDatabase -Force
+        Import-Module (Join-Path $appRoot 'cutsheets' 'ButcherShop.CutSheets.psd1') -ArgumentList $script:testDatabase -Force
         # Create the existing McConnell storage without authorizing a Don email link.
         & (Get-Module ButcherShop.CutSheets) { Initialize-BSCutSheetStorage }
     }
