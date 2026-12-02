@@ -13,10 +13,11 @@ function Build-CutOrderStepper {
         $file = Get-ChildItem -Path $PSScriptRoot -Recurse -Filter '*.ps1' | Where-Object { $_.Name -match $ConstructorName }
         if (-not $file) { throw "Constructor $ConstructorName not found as command or source file." }
         $content = Get-Content $file.FullName -Raw
-        $matches = [regex]::Matches($content, 'param\\s*\\((?<body>.*?)\\)', [System.Text.RegularExpressions.RegexOptions]::Singleline)
-        if ($matches.Count -eq 0) { throw "Could not parse parameters for $ConstructorName" }
-        $body = $matches[0].Groups['body'].Value
-        $paramNames = ([regex]::Matches($body, '\\$([a-zA-Z0-9_]+)') | ForEach-Object { $_.Groups[1].Value }) | Select-Object -Unique
+    $paramBlockRegex = [regex]::new('param\s*\((?<body>.*?)\)', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+    $paramBlockMatches = @($paramBlockRegex.Matches($content))
+    if ($paramBlockMatches.Count -eq 0) { throw "Could not parse parameters for $ConstructorName" }
+    $body = $paramBlockMatches[0].Groups['body'].Value
+        $paramNames = ([regex]::Matches($body, '\$([a-zA-Z0-9_]+)') | ForEach-Object { $_.Groups[1].Value }) | Select-Object -Unique
         $paramMeta = foreach ($n in $paramNames) { @{ Name = $n; ParameterType = 'string' } }
     }
 

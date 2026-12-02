@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="5" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-01" time="21:24:22">
+  <environment cwd="C:\Users\stephen\Documents\GIt\PowerShellUniversal\PowerShellUniversal.Apps.ButcherShop" platform="Microsoft Windows 11 Pro|C:\Windows|\Device\Harddisk0\Partition3" user="stephen" clr-version="10.0.15" machine-name="COASTERTOASTER" user-domain="coastertoaster" nunit-version="2.5.8.0" os-version="10.0.26300" />
+  <culture-info current-culture="en-US" current-uiculture="en-US" />
+  <test-suite type="TestFixture" name="Pester" executed="True" result="Success" success="True" time="1.53" asserts="0" description="Pester">
+    <results>
+      <test-suite type="TestFixture" name="C:\Users\stephen\Documents\GIt\PowerShellUniversal\PowerShellUniversal.Apps.ButcherShop\tests\ConfirmationEmail.Tests.ps1" executed="True" result="Success" success="True" time="1.53" asserts="0" description="C:\Users\stephen\Documents\GIt\PowerShellUniversal\PowerShellUniversal.Apps.ButcherShop\tests\ConfirmationEmail.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="Confirmed order emails" executed="True" result="Success" success="True" time="0.7887" asserts="0" description="Confirmed order emails">
+            <results>
+              <test-case description="sends the saved recipient and private hog link and returns provider acceptance" name="Confirmed order emails.sends the saved recipient and private hog link and returns provider acceptance" time="0.4887" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="uses the beef link for McConnell beef and leaves Don links to the existing sender" name="Confirmed order emails.uses the beef link for McConnell beef and leaves Don links to the existing sender" time="0.083" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="rejects canceled orders and missing recipients before sending" name="Confirmed order emails.rejects canceled orders and missing recipients before sending" time="0.0617" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="surfaces provider failures and never treats an empty response as success" name="Confirmed order emails.surfaces provider failures and never treats an empty response as success" time="0.0531" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="uses a distinct action field so the Order column cannot override its button renderer" name="Confirmed order emails.uses a distinct action field so the Order column cannot override its button renderer" time="0.0492" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>

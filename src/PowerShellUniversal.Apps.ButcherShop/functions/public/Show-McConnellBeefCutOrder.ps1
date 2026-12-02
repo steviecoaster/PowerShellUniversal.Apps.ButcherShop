@@ -1,52 +1,25 @@
 function Show-McConnellBeefCutOrder {
     <#
-.SYNOPSIS
-Render a McConnell beef cut order input UI (UniversalDashboard components) and submit to Save-DonBeefCutOrder.
-#>
+    .SYNOPSIS
+    Opens the PDF-style McConnell beef cutting sheet for trusted staff.
+    .DESCRIPTION
+    Customers use the private link in their confirmation email, not a guessable order-number URL.
+    .PARAMETER OrderId
+    The McConnell beef order.
+    #>
     [CmdletBinding()]
-    param(
-        [Parameter()]
-        [int]$OrderId
-    )
+    param([Parameter(Mandatory)][int]$OrderId)
 
-    $Session:OrderInfo = Get-Order -OrderId $OrderId
-
-
-    $style = @"
-.butcher-stepper-wrapper {
-    display: flex;
-    justify-content: center;
-}
-
-.butcher-stepper-card {
-    width: 100%;
-    max-width: 720px;
-}
-
-.butcher-stepper-card.psu-stepper-card {
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.10);
-}
-
-.butcher-stepper-card .ud-card-body {
-    padding: 20px 22px;
-}
-"@
-
-    New-UDStyle -Style $style -Content {
-
-        New-UDElement -Tag 'div' -ClassName 'butcher-stepper-wrapper' -Content {
-
-            New-UDCard -ClassName 'butcher-stepper-card psu-stepper-card' -Title "McConnell's Farm Market Beef Cut Order" -Content {
-
-                New-UDStepper -Id 'cutorder-stepper' -Steps {
-                    # Dynamically build steps from constructor parameters
-                    $steps = Build-CutOrderStepper -ConstructorName 'New-McConnellBeefCutOrder'
-
-                    foreach ($s in $steps) { & $s }
-                } -OnFinish {}
-
-            }
-        }
+    if (-not (@($Roles) -contains 'Administrator' -or @($Roles) -contains 'ButcherShop')) {
+        New-UDTypography -Text 'Please use the private cut-sheet link in your confirmation email. Contact the shop if you need a replacement.'
+        return
+    }
+    try {
+        $url = New-BSBeefCutSheetLink -OrderId $OrderId -BaseUrl (Get-BSEmailSettings).PublicUrl -ErrorAction Stop
+        Invoke-UDRedirect -Url $url
+    }
+    catch {
+        Write-Error -Message "Unable to open McConnell beef cut sheet: $($_.Exception.Message)" -ErrorAction Continue
+        Show-UDToast -Message 'Unable to open this cut sheet. Check the order and application logs.' -BackgroundColor '#fef3f2' -MessageColor '#b42318'
     }
 }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Don's Custom Meats - {{Species}} Cutting Sheet</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef0f3; color: #111; font: 15px Arial, Helvetica, sans-serif; }
+.paper { width: min(100%, 816px); margin: 32px auto; padding: 40px 48px; background: white; box-shadow: 0 4px 28px #00000012; }
+h1 { font-size: 23px; text-align: center; margin: 20px 0 6px; }
+.subtitle { text-align: center; margin: 0 0 24px; }
+.don-section { margin-top: 20px; }
+h2 { font-size: 15px; border-bottom: 1px solid #555; padding-bottom: 6px; margin: 0 0 10px; }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 24px; margin: 0; }
+.don-answer { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; break-inside: avoid; }
+dt { flex: 1; font-size: 13px; }
+dd { margin: 0; max-width: 55%; font-weight: bold; white-space: pre-wrap; overflow-wrap: anywhere; }
+button { background: #111; color: white; border: 0; border-radius: 6px; padding: 13px 22px; font: bold 14px Arial, sans-serif; cursor: pointer; }
+.don-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.don-form-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.don-form-field input, .don-form-field select, .don-form-field textarea { width: 100%; min-width: 0; color: inherit; background: white; font: inherit; border: 0; border-bottom: 1px solid #555; padding: 7px 3px; border-radius: 0; }
+.don-form-field textarea { resize: vertical; }
+.don-organs { display: flex; flex-wrap: wrap; gap: 10px; }
+.don-organs input { width: auto; accent-color: #111; }
+.don-form-field input:focus, .don-form-field select:focus, .don-form-field textarea:focus { outline: 2px solid #1976d2; outline-offset: 2px; }
+.order, .form-note { font-size: 12px; line-height: 1.6; }
+.actions { margin-top: 24px; }
+.notice { display: flex; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #eaf5fc; color: #164c70; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
+.notice::before { content: 'i'; flex: 0 0 20px; height: 20px; border: 2px solid #0288d1; border-radius: 50%; color: #0288d1; font: bold 14px/17px Georgia, serif; text-align: center; }
+.notice.error { background: #fef3f2; color: #b42318; }
+.notice.error::before { content: '!'; border-color: #b42318; color: #b42318; }
+@media(max-width: 650px) {
+ .paper { margin: 0; padding: 24px 20px; box-shadow: none; }
+ dl, .don-form-grid { grid-template-columns: 1fr; }
+}
+@media print {
+ @page { size: letter; margin: .6in; }
+ body { background: white; font-size: 11px; }
+ .paper { margin: 0; padding: 0; width: 100%; box-shadow: none; }
+ h1 { font-size: 19px; margin-top: 10px; }
+ .subtitle { margin-bottom: 12px; }
+ .don-section { margin-top: 12px; }
+ h2 { font-size: 12px; padding-bottom: 4px; margin-bottom: 7px; break-after: avoid; }
+ dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; }
+ dt { font-size: 10px; }
+ dd { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<main class="paper">
+<h1>Don&rsquo;s Custom Meats</h1>
+<p class="subtitle">{{Species}} Cutting Sheet</p>
+{{Sections}}
+</main>
+</body>
+</html>

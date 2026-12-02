@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>McConnell's Market - Beef Cutting Sheet</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef0f3; color: #111; font: 16px Arial, Helvetica, sans-serif; }
+.paper { width: min(100%, 816px); margin: 32px auto; padding: 64px 72px; background: white; box-shadow: 0 4px 28px #00000012; }
+.fair { font-size: 14px; }
+h1 { text-align: center; font-size: 22px; margin: 12px 0 18px; }
+.contact { display: flex; justify-content: space-between; font-size: 20px; font-weight: bold; line-height: 1.7; }
+.customer { margin-top: 44px; }
+.line { display: flex; align-items: baseline; gap: 5px; margin: 8px 0; flex-wrap: wrap; }
+.line.full { flex-wrap: nowrap; }
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea { font: inherit; color: inherit; background: white; border: 0; border-bottom: 1px solid #555; border-radius: 0; padding: 5px 3px; min-width: 0; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #1976d2; outline-offset: 2px; }
+.grow { flex: 1; }
+.short { width: 56px; }
+.medium { width: 96px; }
+.portion { margin: 14px 0 0 24px; line-height: 1.9; }
+.portion input { accent-color: #111; }
+.portion .weight { margin-left: 18px; }
+.section { border-top: 1px solid #444; margin-top: 44px; padding-top: 8px; }
+.note { font-size: 12px; margin: 0 0 26px; }
+.cuts { margin: 22px 0; gap: 8px; }
+.roasts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 24px 0; }
+.organ { display: block; margin: 6px 0; }
+.organ select { width: 68px; margin-right: 6px; }
+.instructions { display: block; margin-top: 28px; }
+textarea { width: 100%; min-height: 70px; resize: vertical; }
+.actions { display: flex; align-items: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+button { background: #111; color: white; border: none; border-radius: 6px; padding: 13px 22px; font: bold 14px Arial, sans-serif; cursor: pointer; }
+.notice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 0; border-radius: 8px; background: #eaf5fc; color: #164c70; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
+.notice::before { content: 'i'; flex: 0 0 20px; height: 20px; margin-top: 1px; border: 2px solid #0288d1; border-radius: 50%; color: #0288d1; font: bold 14px/17px Georgia, serif; text-align: center; }
+.notice.error { background: #fef3f2; color: #b42318; }
+.notice.error::before { content: '!'; border-color: #b42318; color: #b42318; }
+.order { font-size: 12px; color: #555; margin-top: 18px; }
+@media(max-width: 650px) {
+  .paper { margin: 0; padding: 28px 20px; box-shadow: none; }
+  .contact { font-size: 15px; gap: 15px; }
+  .customer { margin-top: 28px; }
+  .line.full { flex-wrap: wrap; }
+  .line.full input.grow { flex-basis: 70%; }
+  .section { margin-top: 30px; }
+}
+@media print {
+  @page { size: letter; margin: 0.6in; }
+  body { background: white; font-size: 12px; }
+  .paper { margin: 0; padding: 0; width: 100%; box-shadow: none; }
+  .actions, .notice, .order { display: none; }
+  .contact { font-size: 17px; }
+  .customer { margin-top: 30px; }
+  .section { margin-top: 28px; }
+  .cuts, .roasts { margin: 16px 0; }
+  input, select, textarea { padding: 2px !important; }
+}
+</style>
+</head>
+<body>
+<main class="paper">
+{{Notice}}
+<form method="post" action="{{Action}}">
+<input type="hidden" name="csrf" value="{{Csrf}}">
+<div class="fair"><label>Fair# <input class="medium" name="FairNumber" maxlength="80" value="{{FairNumber}}"></label></div>
+<h1>McConnell&rsquo;s Market</h1>
+<div class="contact"><div>2233 State Route 43<br>Richmond, OH 43944</div><div>Phone: (740) 765-4300<br>Fax: (740) 765-5234</div></div>
+<div class="customer">
+<label class="line full">Name:<input class="grow" name="CustomerName" required maxlength="200" value="{{CustomerName}}" autocomplete="name"></label>
+<div class="line"><label class="line grow">Phone Number(s):<input class="grow" name="Phone" required maxlength="100" value="{{Phone}}" autocomplete="tel"></label><label>Please call? <select name="CallWhenReady" required aria-label="Please call?">{{CallWhenReadyOptions}}</select></label></div>
+<label class="line full">Address:<input class="grow" name="Address" maxlength="500" value="{{Address}}" autocomplete="street-address"></label>
+<div class="portion">
+<div><input type="checkbox" disabled {{HalfChecked}} aria-label="Half beef"> &frac12; Beef <span class="weight">{{HalfWeight}}</span></div>
+<div><input type="checkbox" disabled {{WholeChecked}} aria-label="Whole beef"> Whole Beef <span class="weight">{{WholeWeight}}</span></div>
+</div>
+</div>
+<section class="section" aria-label="Steaks and roasts">
+<p class="note">(Mark a zero in front of all cuts in this section to be put onto ground beef)</p>
+<div class="line cuts"><label><input class="short" name="SteaksPerPackage" type="number" min="0" max="100" step="1" required value="{{SteaksPerPackage}}" aria-label="Steaks per package"> steaks per pkg.</label><label><input class="medium" name="SteakThickness" maxlength="80" value="{{SteakThickness}}" aria-label="Steak thickness"> thickness</label></div>
+<div class="roasts"><span>Roast size (lb):</span><label>arm <input class="short" name="ArmRoastSizeLbs" type="number" min="0" max="100" step="0.25" required value="{{ArmRoastSizeLbs}}"></label><label>chuck <input class="short" name="ChuckRoastSizeLbs" type="number" min="0" max="100" step="0.25" required value="{{ChuckRoastSizeLbs}}"></label><label>rump <input class="short" name="RumpRoastSizeLbs" type="number" min="0" max="100" step="0.25" required value="{{RumpRoastSizeLbs}}"></label><label>tip <input class="short" name="TipRoastSizeLbs" type="number" min="0" max="100" step="0.25" required value="{{TipRoastSizeLbs}}"></label></div>
+<div class="line cuts"><label><input class="short" name="RoundSteaksPerPackage" type="number" min="0" max="100" step="1" required value="{{RoundSteaksPerPackage}}" aria-label="Round steaks per package"> round steak per pkg.</label><label><input name="RoundSteakTenderized" type="checkbox" value="1" {{RoundSteakTenderizedChecked}}> tenderized</label><label><input name="RoundSteakPlain" type="checkbox" value="1" {{RoundSteakPlainChecked}}> plain</label></div>
+<div class="line cuts"><label><select name="ShortRibs" required aria-label="Short ribs">{{ShortRibsOptions}}</select> short ribs</label><label><select name="StewMeat" required aria-label="Stew meat">{{StewMeatOptions}}</select> stew</label></div>
+</section>
+<section class="section" aria-label="Ground beef and extras">
+<p class="note">(there is an extra charge per lb for patties)</p>
+<label class="line"><input class="short" name="BulkGroundPkgSizeLbs" type="number" min="0.25" max="100" step="0.25" required value="{{BulkGroundPkgSizeLbs}}" aria-label="Bulk ground beef package size"> bulk ground beef pkg. Size (lb)</label>
+<div class="line cuts"><label><select name="Patties" required aria-label="Ground beef patties">{{PattiesOptions}}</select> ground beef patties</label><label><input type="radio" name="PattySize" value="1/4" {{QuarterPattyChecked}}> 1/4 lb</label><label><input type="radio" name="PattySize" value="1/2" {{HalfPattyChecked}}> 1/2 lb</label></div>
+<label class="organ"><select name="Liver" required>{{LiverOptions}}</select> liver</label>
+<label class="organ"><select name="Heart" required>{{HeartOptions}}</select> heart</label>
+<label class="organ"><select name="Tongue" required>{{TongueOptions}}</select> tongue</label>
+<label class="organ"><select name="SoupBones" required>{{SoupBonesOptions}}</select> soup bones</label>
+</section>
+<label class="instructions">Special instructions (optional)<textarea name="SpecialInstructions" maxlength="4000">{{SpecialInstructions}}</textarea></label>
+<p class="order">Order #{{OrderId}} &middot; {{BeefPortion}} beef &middot; {{SlotDate}}. Portion is fixed to your booking. Hanging weight is optional.</p>
+<div class="actions"><button type="submit">Submit Cut Sheet</button><span class="note">You can reopen this email link to review or update your answers.</span></div>
+</form>
+</main>
+</body>
+</html>

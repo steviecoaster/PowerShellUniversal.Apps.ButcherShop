@@ -3,7 +3,7 @@ Stop-Service PowerShellUniversal
 
 # Copy ButcherShop app
 $ButcherShopApp = Join-Path $PSScriptRoot -Childpath 'src' 'PowerShellUniversal.Apps.ButcherShop' -Verbose
-$ButcherShopModule = Join-Path $PSScriptRoot -ChildPath 'src' 'ButcherShop'
+$ButcherShopModule = Join-Path $(Split-Path -Parent $pwd) -ChildPath 'ButcherShop'
 $ModuleDestination = Join-Path $env:ProgramFiles -ChildPath 'PowerShell' 'Modules'
 $AppDestination = Join-Path $Env:ProgramData -ChildPath 'UniversalAutomation' 'Repository' 'Modules' -Verbose
 

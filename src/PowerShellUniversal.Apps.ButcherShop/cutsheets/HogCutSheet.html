@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>McConnell's Market - Hog Cutting Sheet</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef0f3; color: #111; font: 16px Arial, Helvetica, sans-serif; }
+.paper { width: min(100%,816px); margin: 32px auto; padding: 64px 72px; background: white; box-shadow: 0 4px 28px #00000012; }
+h1 { text-align: center; font-size: 22px; margin: 12px 0; }
+.contact { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; line-height: 1.5; margin-bottom: 12px; }
+.line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.grow { flex: 1; min-width: 120px; }
+input:not([type=checkbox]):not([type=hidden]),select,textarea { font: inherit; color: inherit; background: white; border: 0; border-bottom: 1px solid #555; border-radius: 0; padding: 4px 3px; min-width: 0; }
+input:focus,select:focus,textarea:focus { outline: 2px solid #1976d2; outline-offset: 2px; }
+.short { width: 60px; }
+.medium { width: 96px; }
+.portion { margin: 12px 0 0 24px; line-height: 1.9; }
+.portion input { accent-color: #111; }
+.section { border-top: 1px solid #444; margin-top: 20px; padding-top: 8px; }
+.note { font-size: 12px; line-height: 1.5; margin: 0 0 10px; }
+.indent { margin-left: 32px; }
+.sausage { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin: 16px 0; }
+.sausage strong,.sausage label { display: block; margin-bottom: 12px; }
+.instructions { display: block; margin-top: 24px; }
+textarea { width: 100%; min-height: 60px; resize: vertical; }
+.actions { display: flex; align-items: center; gap: 20px; margin-top: 26px; flex-wrap: wrap; }
+button { background: #111; color: white; border: 0; border-radius: 6px; padding: 13px 22px; font: bold 14px Arial,sans-serif; cursor: pointer; }
+.notice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 0; border-radius: 8px; background: #eaf5fc; color: #164c70; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
+.notice::before { content: 'i'; flex: 0 0 20px; height: 20px; margin-top: 1px; border: 2px solid #0288d1; border-radius: 50%; color: #0288d1; font: bold 14px/17px Georgia, serif; text-align: center; }
+.notice.error { background: #fef3f2; color: #b42318; }
+.notice.error::before { content: '!'; border-color: #b42318; color: #b42318; }
+.order { font-size: 12px; color: #555; margin-top: 18px; }
+@media(max-width:650px) {
+ .paper { margin: 0; padding: 28px 20px; box-shadow: none; }
+ .contact { font-size: 14px; gap: 14px; }
+ .sausage { gap: 10px; font-size: 13px; }
+ .indent { margin-left: 16px; }
+}
+@media print {
+ @page { size: letter; margin: .6in; }
+ body { background: white; font-size: 12px; }
+ .paper { margin: 0; padding: 0; width: 100%; box-shadow: none; }
+ .contact { font-size: 16px; }
+ .actions,.notice,.order { display: none; }
+ .section { margin-top: 14px; }
+ .line { margin: 6px 0; }
+ .sausage strong,.sausage label { margin-bottom: 8px; }
+ input,select,textarea { padding: 2px !important; }
+}
+</style>
+</head>
+<body>
+<main class="paper">
+{{Notice}}
+<form method="post" action="{{Action}}">
+<input type="hidden" name="csrf" value="{{Csrf}}">
+<label>Fair # <input class="short" name="FairNumber" maxlength="80" value="{{FairNumber}}"></label>
+<h1>McConnell&rsquo;s Market</h1>
+<div class="contact"><div>2233 State Route 43<br>Richmond, OH 43944</div><div>Phone: (740) 765-4300<br>Fax: (740) 765-5234</div></div>
+<div class="line"><label class="line grow">Name: <input class="grow" name="CustomerName" required maxlength="200" value="{{CustomerName}}" autocomplete="name"></label><label>Custom or Ours <select name="Source" required>{{SourceOptions}}</select></label></div>
+<label class="line">Phone Number(s) <input class="grow" name="Phone" required maxlength="100" value="{{Phone}}" autocomplete="tel"></label>
+<div class="portion">
+<div><input type="checkbox" disabled {{HalfChecked}} aria-label="Half hog"> &frac12; Hog</div>
+<div><input type="checkbox" disabled {{WholeChecked}} aria-label="Whole hog"> Whole Hog</div>
+<label>Hanging weight <input class="medium" name="HangingWeight" type="number" min="0" max="10000" step="any" value="{{HangingWeight}}"> wt. (optional)</label>
+</div>
+<section class="section" aria-label="Pork cuts">
+<p class="note">(There is an extra charge per pound for smoking items.)</p>
+<div class="line"><label><input class="short" name="PorkChopsPerPackage" type="number" min="0" max="100" step="1" required value="{{PorkChopsPerPackage}}" aria-label="Chops per package"> chops per pkg.</label><label><select name="ChopStyle" required aria-label="Chop style">{{ChopStyleOptions}}</select></label></div>
+<label class="line indent">(<input class="medium" name="ChopThickness" maxlength="80" value="{{ChopThickness}}" aria-label="Chop thickness"> chop thickness)</label>
+<label class="line"><input class="short" name="LoinRoastSizeLbs" type="number" min="0" max="100" step=".25" value="{{LoinRoastSizeLbs}}" aria-label="Loin roast size"> loin roast size (lb)</label>
+<label class="line indent"><input type="checkbox" name="NoLoinRoast" value="1" {{NoLoinRoastChecked}}> No loin roast, it will go into sausage</label>
+<label class="line"><select name="BaconStyle" required aria-label="Bacon style">{{BaconStyleOptions}}</select> bacon or freshside</label>
+<label class="line indent">Country style ribs <select name="CountryStyleRibs" required>{{CountryStyleRibsOptions}}</select></label>
+<label class="line indent">Spareribs - <select name="SpareRibsStyle" required aria-label="Spareribs style">{{SpareRibsStyleOptions}}</select></label>
+<div class="line"><label>Ham <select name="HamStyle" required aria-label="Ham style">{{HamStyleOptions}}</select></label><label><input class="short" name="HamSizeLbs" type="number" min="0" max="100" step=".25" value="{{HamSizeLbs}}" aria-label="Ham size"> size (lb, required for fresh netted ham)</label></div>
+<label class="line indent">Ham cut <select name="HamCut" required>{{HamCutOptions}}</select></label>
+<div class="line"><label><input class="short" name="ShoulderRoastSizeLbs" type="number" min="0" max="100" step=".25" value="{{ShoulderRoastSizeLbs}}" aria-label="Shoulder roast size"> front shoulder roast size (lb)</label><span>/</span><label><input class="short" name="ShoulderSlicesPerPackage" type="number" min="0" max="100" step="1" value="{{ShoulderSlicesPerPackage}}" aria-label="Shoulder slices per package"> shoulder slices per pkg.</label></div>
+<label class="line indent"><input type="checkbox" name="NoShoulder" value="1" {{NoShoulderChecked}}> No shoulder, it will go into sausage</label>
+</section>
+<section class="section" aria-label="Ground pork and sausage">
+<p class="note">(There is an extra charge per lb for patties, links and smoked product)<br>(Please choose only two ways at the most to process your sausage for half of a hog)</p>
+<label class="line">Ground Pork or Sausage <select name="GroundPork" required>{{GroundPorkOptions}}</select></label>
+<div>Sausage:</div>
+<div class="sausage">
+<div><strong>Regular</strong>
+<label><input type="checkbox" name="RegularBulk" value="1" {{RegularBulkChecked}}> Bulk</label>
+<label><input type="checkbox" name="RegularBigLinks" value="1" {{RegularBigLinksChecked}}> Big Links</label>
+<label><input type="checkbox" name="RegularSmallLinks" value="1" {{RegularSmallLinksChecked}}> Small Links</label>
+<label><input type="checkbox" name="RegularPatties" value="1" {{RegularPattiesChecked}}> &frac14; lb Patties</label></div>
+<div><strong>Sweet Italian</strong>
+<label><input type="checkbox" name="SweetItalianBulk" value="1" {{SweetItalianBulkChecked}}> Bulk</label>
+<label><input type="checkbox" name="SweetItalianBigLinks" value="1" {{SweetItalianBigLinksChecked}}> Big Links</label></div>
+<div><strong>Hot Italian</strong>
+<label><input type="checkbox" name="HotItalianBulk" value="1" {{HotItalianBulkChecked}}> Bulk</label>
+<label><input type="checkbox" name="HotItalianBigLinks" value="1" {{HotItalianBigLinksChecked}}> Big Links</label></div>
+</div>
+</section>
+<label class="instructions">Special instructions (optional)<textarea name="SpecialInstructions" maxlength="4000">{{SpecialInstructions}}</textarea></label>
+<p class="order">Order #{{OrderId}} &middot; {{HogPortion}} hog &middot; {{SlotDate}}. Portion is fixed to your booking.</p>
+<div class="actions"><button type="submit">Submit Cut Sheet</button><span class="note">Reopen your private email link to review or update your answers.</span></div>
+</form>
+</main>
+</body>
+</html>
